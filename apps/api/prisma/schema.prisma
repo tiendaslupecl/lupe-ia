@@ -1,0 +1,71 @@
+// ============================================================
+// Esquema inicial de Lupe AI.
+// Modela lo mínimo estable del dominio (cliente, conversación,
+// mensaje) para tener las migraciones funcionando desde el día 1.
+// Se ampliará módulo a módulo (catálogo, pedidos, etc.).
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id            String         @id @default(uuid()) @db.Uuid
+  /// Teléfono en formato E.164 (+56912345678) — identidad en WhatsApp.
+  /// Nullable: las conversaciones vía POST /chat aún no tienen teléfono.
+  phone         String?        @unique
+  name          String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  conversations Conversation[]
+
+  @@map("customers")
+}
+
+model Conversation {
+  id         String             @id @default(uuid()) @db.Uuid
+  customerId String             @db.Uuid
+  customer   Customer           @relation(fields: [customerId], references: [id])
+  status     ConversationStatus @default(ACTIVE)
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+  messages   Message[]
+
+  @@index([customerId])
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @db.Uuid
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  role           MessageRole
+  content        String
+  /// Datos auxiliares (ej: nombre de la herramienta en mensajes TOOL).
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+enum ConversationStatus {
+  ACTIVE
+  CLOSED
+  /// Derivada a un humano del equipo de ventas.
+  HANDED_OFF
+}
+
+enum MessageRole {
+  /// Mensaje del cliente.
+  USER
+  /// Respuesta de Lupe.
+  ASSISTANT
+  /// Registro de una ejecución de herramienta (auditoría).
+  TOOL
+}

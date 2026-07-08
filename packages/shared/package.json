@@ -1,0 +1,19 @@
+{
+  "name": "@lupe/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tipos y contratos compartidos entre API y panel web",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run --passWithNoTests",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}

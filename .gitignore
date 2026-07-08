@@ -1,0 +1,22 @@
+# Dependencias
+node_modules/
+
+# Builds
+dist/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Variables de entorno (nunca commitear secretos)
+.env
+.env.local
+.env.development
+.env.production
+!.env.example
+
+# Sistema operativo / editor
+.DS_Store
+Thumbs.db
+.idea/
+*.log

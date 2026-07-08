@@ -1,0 +1,27 @@
+# ============================================================
+# Docker Compose de DESARROLLO.
+# Solo levanta la infraestructura (PostgreSQL); el código Node
+# corre nativo en tu máquina con `npm run dev` para tener
+# hot-reload rápido. Ver docs/decisions/0006-docker-y-entornos.md
+# ============================================================
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: lupe-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lupe}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lupe_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-lupe_ai}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-lupe} -d ${POSTGRES_DB:-lupe_ai}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
